@@ -29,29 +29,29 @@ int	is_dup(t_stack *a, int n)
 	return (0);
 }
 
-long    ft_atol(char *str)
+long	ft_atol(char *str)
 {
-    long    n;
-    int     sign;
-    int     i;
+	long	n;
+	int		sign;
+	int		i;
 
-    n = 0;
-    sign = 1;
-    i = 0;
-    if (str[i] == '-' || str[i] == '+')
-    {
-        if (str[i] == '-')
-            sign = -1;
-        i++;
-    }
-    while (ft_isdigit(str[i]))
-    {
-        n = n * 10 + (str[i] - '0');
-        if (n > (long)INT_MAX + 1)
-            break ;
-        i++;
-    }
-    return (sign * n);
+	n = 0;
+	sign = 1;
+	i = 0;
+	if (str[i] == '-' || str[i] == '+')
+	{
+		if (str[i] == '-')
+			sign = -1;
+		i++;
+	}
+	while (ft_isdigit(str[i]))
+	{
+		n = n * 10 + (str[i] - '0');
+		if (n > (long)INT_MAX + 1)
+			break ;
+		i++;
+	}
+	return (sign * n);
 }
 
 void	error_exit(t_stack *a)
