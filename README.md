@@ -141,7 +141,7 @@ too large leave `b` in disorder, so phase 2 rotates more. Measured on random inp
 | 30 | ~770 | ~7,400 |
 | 40 | ~870 | ~7,270 |
 
-The best size grows like √n, so we use `k = 3 × ⌊√n⌋ / 2`: 15 for 100 numbers, 33 for 500.
+The best size grows like √n, so we use `k = 28 × ⌊√n⌋ / 10`: 15 for 100 numbers, 33 for 500.
 `math.h` is not allowed, so the square root is computed with a loop.
 
 **Complexity:** with `k ≈ √n`, there are about √n chunks and each one costs at most one pass over
