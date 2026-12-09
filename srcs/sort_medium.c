@@ -1,3 +1,15 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   sort_medium.c                                      :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: aybaassi <marvin@42.fr>                    +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/12/07 16:27:21 by aybaassi          #+#    #+#             */
+/*   Updated: 2026/12/07 16:27:23 by aybaassi         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
 #include "push_swap.h"
 
 void	bring_to_top_b(t_data *data, int max)
@@ -6,9 +18,9 @@ void	bring_to_top_b(t_data *data, int max)
 	int	pos;
 
 	size = stack_size(data->b);
+	pos = find_pos(data->b, max);
 	while (data->b->value != max)
 	{
-		pos = find_pos(data->b, max);
 		if (pos <= size / 2)
 			rb(data);
 		else
@@ -38,7 +50,11 @@ static void	sort_medium1(t_data *data, int chunksize)
 	while (data->a)
 	{
 		if (data->a->index < limit)
+		{
 			pb(data);
+			if (data->b->index < limit - (chunksize / 2))
+				rb(data);
+		}
 		else
 			ra(data);
 		if (stack_size(data->b) == limit)
@@ -62,7 +78,7 @@ void	sort_medium(t_data *data)
 {
 	int	chunksize;
 
-	chunksize = 3 * square_root(stack_size(data->a)) / 2;
+	chunksize = 28 * square_root(stack_size(data->a)) / 10;
 	sort_medium1(data, chunksize);
 	sort_medium2(data);
 }

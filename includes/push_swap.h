@@ -1,3 +1,15 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   push_swap.h                                        :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: aybaassi <marvin@42.fr>                    +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/12/07 16:22:36 by aybaassi          #+#    #+#             */
+/*   Updated: 2026/12/07 16:23:41 by aybaassi         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
 #ifndef PUSH_SWAP_H
 # define PUSH_SWAP_H
 
@@ -47,6 +59,7 @@ int		stack_size(t_stack *lst);
 void	stack_clear(t_stack *lst);
 
 /* helpers.c */
+void	data_init(t_data *data);
 double	compute_disorder(t_stack *a);
 void	assign_ranks(t_stack *a);
 int		square_root(int n);
@@ -56,6 +69,7 @@ void	sort_simple(t_data *data);
 int		find_min(t_stack *a);
 void	bring_to_top_a(t_data *data, int min);
 int		find_pos(t_stack *a, int value);
+void	sort_three(t_data *data);
 
 /* sort_medium.c */
 void	sort_medium(t_data *data);
@@ -67,6 +81,7 @@ void	sort_complex(t_data *data);
 
 /* sort_adaptive.c */
 void	sort_adaptive(t_data *data, double disorder);
+void	sort_five(t_data *data);
 
 /* print_bench.c */
 void	print_counts(int *op);

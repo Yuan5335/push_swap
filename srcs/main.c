@@ -1,21 +1,24 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   main.c                                             :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: aybaassi <marvin@42.fr>                    +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/12/07 16:27:34 by aybaassi          #+#    #+#             */
+/*   Updated: 2026/12/07 16:27:36 by aybaassi         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
 #include "push_swap.h"
-
-static void	data_init(t_data *data)
-{
-	int	i;
-
-	data->a = NULL;
-	data->b = NULL;
-	data->strategy = ADAPTIVE;
-	data->bench = 0;
-	i = 0;
-	while (i < 11)
-		data->op[i++] = 0;
-}
 
 static void	run(t_data *data, double disorder)
 {
-	if (data->strategy == SIMPLE)
+	if (data->strategy == ADAPTIVE && stack_size(data->a) <= 3)
+		sort_three(data);
+	else if (data->strategy == ADAPTIVE && stack_size(data->a) <= 5)
+		sort_five(data);
+	else if (data->strategy == SIMPLE)
 		sort_simple(data);
 	else if (data->strategy == MEDIUM)
 		sort_medium(data);
@@ -23,12 +26,6 @@ static void	run(t_data *data, double disorder)
 		sort_complex(data);
 	else
 		sort_adaptive(data, disorder);
-	if (data->bench)
-	{
-		print_disorder(disorder);
-		print_strategy(data->strategy, disorder);
-		print_counts(data->op);
-	}
 }
 
 int	main(int argc, char **argv)
@@ -42,6 +39,12 @@ int	main(int argc, char **argv)
 	assign_ranks(data.a);
 	if (disorder > 0)
 		run(&data, disorder);
+	if (data.bench)
+	{
+		print_disorder(disorder);
+		print_strategy(data.strategy, disorder);
+		print_counts(data.op);
+	}
 	stack_clear(data.a);
 	stack_clear(data.b);
 	return (0);

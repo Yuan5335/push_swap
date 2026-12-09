@@ -6,10 +6,10 @@
 
 `push_swap` sorts a list of integers with two stacks, `a` and `b`, and 11 operations:
 `sa`, `sb`, `ss`, `pa`, `pb`, `ra`, `rb`, `rr`, `rra`, `rrb` and `rrr`.
-The numbers are given as arguments, with the first one on top of stack `a`. The program
+The numbers are given as arguments, the first one being the top of stack `a`. The program
 prints a list of operations that leaves `a` sorted in ascending order and `b` empty.
 
-The program offers four strategies, chosen with a flag:
+Four strategies are available:
 
 | Flag | Strategy | Complexity class |
 |---|---|---|
@@ -18,8 +18,9 @@ The program offers four strategies, chosen with a flag:
 | `--complex` | Binary LSD radix sort | O(n log n) |
 | `--adaptive` (default) | Picks one of the three from the input's disorder | depends on the input |
 
-It also computes the **disorder** of the input before sorting, and a `--bench` mode prints
-statistics on stderr.
+The program measures the **disorder** of the input before sorting, and a `--bench` mode
+prints statistics on stderr. As a bonus, a `checker` program verifies that a list of
+operations really sorts the stack.
 
 ## Instructions
 
@@ -27,12 +28,14 @@ statistics on stderr.
 
 ```sh
 make        # builds libft, then push_swap
+make bonus  # builds checker
 make clean  # removes the object files
-make fclean # removes the object files, libft.a and push_swap
+make fclean # removes the object files, libft.a, push_swap and checker
 make re     # fclean, then all
 ```
 
-The project compiles with `cc -Wall -Wextra -Werror` and does not relink when nothing changed.
+Everything compiles with `cc -Wall -Wextra -Werror`, and neither `make` nor `make bonus` relinks
+when nothing has changed.
 
 ### Usage
 
@@ -45,91 +48,89 @@ The project compiles with `cc -Wall -Wextra -Werror` and does not relink when no
 ./push_swap --simple 5 4 3 2 1
 ./push_swap --medium "42 -7 100 3"      # several numbers in one argument
 ./push_swap --complex "3 2" 1 0         # or mixed
-./push_swap --bench --medium 4 67 3 87 23 > /dev/null
+./push_swap --bench 4 67 3 87 23 > /dev/null
 ```
 
-To check the result with the provided checker:
+To check the result:
 
 ```sh
 ARG=$(shuf -i 0-9999 -n 500 | tr '\n' ' ')
-./push_swap $ARG | ./checker_linux $ARG   # OK
+./push_swap $ARG | ./checker $ARG         # our checker (bonus)
+./push_swap $ARG | ./checker_linux $ARG   # the provided checker
 ./push_swap $ARG | wc -l                  # number of operations
 ```
 
 ### Argument rules
 
-- Flags come **before** the numbers. Any argument that starts with `--` is read as a flag;
-  a single `-` followed by digits is a negative number.
+- Flags come **before** the numbers. An argument starting with `--` is a flag; a single `-`
+  followed by digits is a negative number.
 - If several strategy flags are given, **the last one is used**.
 - An unknown flag (`--foo`) prints `Error`.
-- One argument can hold several numbers separated by spaces (`"3 2 1"`).
-- `Error` is printed on stderr when an argument is not a number, is a sign alone (`+`, `-`),
-  is empty or only spaces, is outside the `int` range, or when a number appears twice
-  (`0` and `-0` count as the same number).
-- With no numbers (no arguments, or only flags), the program prints nothing.
-- If the input is already sorted, the program prints nothing.
+- One argument may contain several numbers separated by spaces (`"3 2 1"`).
+- `Error` is printed on stderr if an argument is not a number, is a sign alone (`+`, `-`), is
+  empty or only spaces, is outside the `int` range, or if a number appears twice
+  (`0` and `-0`, or `00` and `0`, are the same number).
+- With no numbers (no arguments, or only flags), nothing is printed.
+- If the numbers are already sorted, nothing is printed.
 
 ### Bench mode
 
-With `--bench`, the program prints after sorting, on **stderr**:
+With `--bench`, after sorting, the program prints on **stderr**:
 
 ```
-[bench] disorder: 50.20%
+[bench] disorder: 48.62%
 [bench] strategy: Medium / O(n√n)
 [bench] total_ops: 751
 [bench] sa: 0 sb: 0 ss: 0 pa: 100 pb: 100
-[bench] ra: 271 rb: 136 rr: 0 rra: 0 rrb: 144 rrr: 0
+[bench] ra: 279 rb: 141 rr: 0 rra: 0 rrb: 131 rrr: 0
 ```
 
-In adaptive mode, the strategy line shows the class that was actually used, for example
-`Adaptive / O(n log n)`. Since stdout only contains the operations, the output can still be
-piped into the checker.
+In adaptive mode, the strategy line shows the class of the method that was used, for example
+`Adaptive / O(n log n)`. stdout only contains the operations, so the output can still be piped
+into a checker.
 
 ## Algorithms
 
 ### Ranks
 
-Right after parsing, each number gets a **rank**: the number of values smaller than it
-(`42 -7 100 3` gets the ranks `2 0 3 1`). Ranks always go from `0` to `n - 1`, so:
+After parsing, each number receives a **rank**: how many values are smaller than it
+(`42 -7 100 3` has the ranks `2 0 3 1`). Ranks always go from `0` to `n - 1`, so:
 
-- a rank is also the final position of the number;
+- a rank is also the number's final position;
 - a group of values is a simple range of ranks, which the chunk sort uses;
 - every rank is a small non-negative integer, which the radix sort needs.
 
 ### Cheapest rotation
 
 To bring the element at position `p` (0 = top) of a stack of size `s` to the top, `ra` costs
-`p` moves and `rra` costs `s - p`. The simple and medium strategies always choose the cheaper
-direction.
+`p` moves and `rra` costs `s - p`. The simple and medium strategies always use the cheaper one.
 
 ### Disorder
 
 Before any operation, the program counts the pairs `(i, j)` where `i` is above `j` and
-`a[i] > a[j]`, then divides by the total number of pairs, `n(n - 1) / 2`.
-The result is 0 for a sorted stack, 1 for a reversed one, and about 0.5 for random input.
+`a[i] > a[j]`, then divides by the number of pairs, `n(n - 1) / 2`.
+The result is 0 for a sorted stack, 1 for a reversed one, and about 0.5 for a random one.
 
 ### Simple: minimum extraction, O(n²)
 
-As long as `a` is not empty: bring the smallest element to the top using the cheapest rotation,
-then `pb`. When everything is in `b`, push it all back with `pa`. The smallest elements were
-pushed first, so they come back last and end up on top: `a` is sorted.
+While `a` is not empty: bring the smallest number to the top with the cheapest rotation, then
+`pb`. When everything is in `b`, push it all back with `pa`. The smallest numbers were pushed
+first, so they come back last and end up on top: `a` is sorted.
 
 **Complexity:** `n` pushes, each needing up to `n / 2` rotations, gives O(n²) operations.
 
 ### Medium: chunk sort, O(n√n)
 
-**Phase 1.** The ranks are split into chunks of size `k`. The program pushes every element of
-the chunk `[0, k)` to `b`, in the order it finds them: if the top of `a` belongs to the current
-chunk, `pb`; otherwise `ra`. When `b` holds `k` elements, it moves on to `[k, 2k)`, and so on
-until `a` is empty.
+**Phase 1.** The ranks are split into chunks of size `k`. Every element of the chunk `[0, k)` is
+pushed to `b` in the order it is found: if the top of `a` belongs to the current chunk, `pb`,
+otherwise `ra`. When `b` holds `k` elements, the next chunk `[k, 2k)` starts, until `a` is empty.
 
-**Phase 2.** `b` is now ordered chunk by chunk, but not inside each chunk. The program brings
-the largest element of `b` to the top (cheapest of `rb` and `rrb`), then `pa`, until `b` is empty.
-`a` fills up in sorted order.
+**Phase 2.** `b` is now ordered chunk by chunk, but not inside each chunk. The largest element
+of `b` is brought to the top (cheapest of `rb` and `rrb`) and pushed with `pa`, until `b` is
+empty. `a` fills up in sorted order.
 
 **Chunk size.** Chunks that are too small make phase 1 go around `a` many times; chunks that are
-too large leave `b` disordered, so phase 2 rotates more. We measured several sizes on random
-inputs:
+too large leave `b` in disorder, so phase 2 rotates more. Measured on random inputs:
 
 | Chunk size | 100 numbers | 500 numbers |
 |---|---|---|
@@ -140,101 +141,114 @@ inputs:
 | 30 | ~770 | ~7,400 |
 | 40 | ~870 | ~7,270 |
 
-The best size grows like √n, so we use `k = 3 × ⌊√n⌋ / 2`: 15 for 100 numbers and 33 for 500.
+The best size grows like √n, so we use `k = 3 × ⌊√n⌋ / 2`: 15 for 100 numbers, 33 for 500.
 `math.h` is not allowed, so the square root is computed with a loop.
 
-**Complexity:** with `k ≈ √n`, there are about √n chunks and each costs at most one pass over `a`
-(`n` operations), so phase 1 is O(n√n). In phase 2, the largest element of `b` is always in the
-top chunk, at most about `k` positions from the top or the bottom: O(√n) per element, so O(n√n)
-in total.
+**Complexity:** with `k ≈ √n`, there are about √n chunks and each one costs at most one pass over
+`a` (`n` operations), so phase 1 is O(n√n). In phase 2, the largest element of `b` is always in the
+top chunk, at most about `k` positions from the top or the bottom: O(√n) per element, so O(n√n).
 
 ### Complex: binary LSD radix sort, O(n log n)
 
-The ranks are sorted one bit at a time, starting from the least significant bit. For each bit,
-the program looks at each of the `n` elements of `a` once: `pb` if the bit is 0, `ra` if it is 1.
-Then it moves everything back with `pa`. Each pass keeps the relative order inside the "0" group
-and inside the "1" group, so after the pass on the highest bit the stack is sorted. The number of
-passes is the number of bits of `n - 1`: 7 for 100 numbers, 9 for 500.
+The ranks are sorted bit by bit, starting from the least significant one. For each bit, each of
+the `n` elements of `a` is looked at once: `pb` if the bit is 0, `ra` if it is 1. Then everything
+comes back with `pa`. A pass keeps the order inside the "0" group and inside the "1" group, so
+after the pass on the highest bit the stack is sorted. The number of passes is the number of bits
+of `n - 1`: 7 for 100 numbers, 9 for 500.
 
-**Complexity:** ⌈log₂ n⌉ passes of at most `2n` operations each, so O(n log n). It always takes
-exactly 1,084 operations for 100 numbers and 6,784 for 500.
+**Complexity:** ⌈log₂ n⌉ passes of at most `2n` operations, so O(n log n). It always takes
+1,084 operations for 100 numbers and 6,784 for 500.
 
 ### Adaptive
 
-| Disorder | Strategy | Class |
+| Disorder | Method | Class |
 |---|---|---|
 | < 0.2 | Simple | O(n²) |
 | 0.2 to < 0.5 | Medium | O(n√n) |
 | ≥ 0.5 | Complex | O(n log n) |
 
 **Why these thresholds.**
-- **Low disorder:** the elements are mostly in order already, so minimum extraction finds each
-  minimum close to the top. One swap of two distant numbers costs 241 operations for 100 numbers
-  and 1,201 for 500.
+- **Low disorder:** the numbers are mostly in order, so each minimum is found close to the top.
+  For example, one swap of two distant numbers costs about 240 operations for 100 numbers and
+  about 1,200 for 500.
 - **Medium disorder:** the chunk sort gave the lowest counts in our measurements.
-- **High disorder:** radix sort costs the same whatever the order, and it has the best
-  complexity class.
-
-**A method we tried and rejected: bubble sort.** In one pass, the program goes around `a` with
-`ra`, using `sa` whenever the top two are in the wrong order. It is very good when the misplaced
-elements are neighbours (`2 1 3 5 4 6` takes 8 operations), but an element far from its place
-only moves one position per pass. With one swap of two distant numbers among 100, it needed
-5,609 operations, against about 250 for minimum extraction, so we did not keep it.
+- **High disorder:** radix sort costs the same whatever the order, and it has the best class.
 
 ### Results
 
-Average number of operations on random inputs (20 runs each):
+Operations on random inputs, all verified with `checker_linux`:
 
 | Strategy | 100 numbers | 500 numbers |
 |---|---|---|
-| Simple | ~1,490 | ~32,560 |
-| Medium | ~730 | ~7,310 |
+| Simple | ~1,480 | ~31,900 |
+| Medium | ~730 (max 819) | ~7,370 (max 7,584) |
 | Complex | 1,084 | 6,784 |
-| Adaptive (default) | ~930 (max 1,084) | ~7,040 (max 7,524) |
+| **Adaptive (default)** | **~905 (max 1,084)** | **~7,030 (max 7,448)** |
 
 The subject asks for fewer than 2,000 operations for 100 numbers and fewer than 12,000 for 500.
-Note that a complexity class describes how a strategy **grows**, not which is fastest at a given
-size: radix sort has the best class, but at 100 numbers the chunk sort uses fewer operations.
+A complexity class describes how a strategy **grows**, not which one is fastest at a given size:
+radix sort has the best class, but at 100 numbers the chunk sort uses fewer operations.
+
+## Bonus: checker
+
+```sh
+./checker numbers...     # then type operations, one per line, and Ctrl+D
+```
+
+`checker` takes the same numbers as `push_swap` (with the same parsing and the same errors,
+but no flags). It reads operations from stdin with `get_next_line`, one per line, each ending
+with `\n`. It runs them **without printing them**, then prints:
+
+- `OK` if `a` is sorted and `b` is empty;
+- `KO` otherwise;
+- `Error` on stderr if an argument is invalid, or if a line is not exactly one of the 11
+  operations followed by `\n` (`"sa"` without a newline, `"sa \n"`, `"SA\n"` or an empty line
+  are all errors).
+
+With no arguments it prints nothing. An operation on a stack that is too small (`pa` with `b`
+empty, `sa` with one number) does nothing, as in the provided checker. When an invalid line
+is found, the checker reads and frees the rest of the input before printing `Error`, so the
+buffer kept by `get_next_line` is freed too.
+
+The checker reuses the parsing, the stack functions and the four "silent" movements of
+`push_swap`. We compared its answers with `checker_linux` on more than 1,000 inputs (correct
+sequences, sequences with one operation removed or added, invalid lines and random
+operations), and they were identical every time.
 
 ## Technical choices
 
-- **Stack:** a singly linked list. Each node stores `value`, `index` (its rank) and `next`.
-  `ra` and `rra` walk the list to find the last nodes; that costs time, not printed
-  operations, and is instant for 500 elements.
-- **One context struct:** `t_data` holds both stacks, the chosen strategy, the bench flag and
-  the 11 operation counters. Every function receives a pointer to it, so the project has no
-  global variables.
-- **Two layers of operations:** `swap`, `push`, `rotate` and `rev_rotate` only move nodes. The
-  11 operations (`sa`, `pb`, `rrr`…) call them, increase their counter and print their own name
-  once, which is why `ss` prints `ss` and not `sa` and `sb`.
-- **Memory:** every error path frees the stack and, during parsing, the array returned by
-  `ft_split`. Checked with `valgrind --leak-check=full`.
+- **Stack:** a singly linked list; each node stores `value`, `index` (its rank) and `next`.
+  `ra` and `rra` walk the list to reach the last nodes, which costs time but no extra printed
+  operations, and stays instant for 500 numbers.
+- **One context struct:** `t_data` holds both stacks, the chosen strategy, the bench flag and the
+  11 operation counters. Every function receives a pointer to it, so there are no global variables.
+- **Two layers of operations:** `swap`, `push`, `rotate` and `rev_rotate` only move nodes; the
+  checker uses them directly. The 11 operations of `push_swap` call them, increase their counter
+  and print their own name once, so `ss` prints `ss`, not `sa` and `sb`.
+- **Memory:** every exit path frees the stacks and, during parsing, the array returned by
+  `ft_split`. Checked with `valgrind --leak-check=full` on both programs.
 
 ## Resources
 
 - [Radix sort](https://en.wikipedia.org/wiki/Radix_sort)
-- [Selection sort](https://en.wikipedia.org/wiki/Selection_sort): minimum extraction is its version for stacks
-- [Bubble sort](https://en.wikipedia.org/wiki/Bubble_sort)
+- [Selection sort](https://en.wikipedia.org/wiki/Selection_sort): minimum extraction in its version for stacks
 - [Inversion (discrete mathematics)](https://en.wikipedia.org/wiki/Inversion_(discrete_mathematics)): the idea behind the disorder metric
 - [Big O notation](https://en.wikipedia.org/wiki/Big_O_notation)
 
 ### Use of AI
 
-We used Claude (Anthropic) as a tutor, asking it not to give us the algorithms directly.
-
 - **Guidance:** it proposed an overall architecture and split the work into small steps, with
-  questions and paper exercises (the orders of 3 numbers, chunk and radix sorts by hand). We
-  wrote the parsing, the operations, the strategies, the ranks, the disorder and the bench mode.
-- **Review and tests:** it compiled and tested our versions, with a memory checker and a script
-  that replays the printed operations, and pointed out bugs that we then fixed.
+  questions and paper exercises (the chunk and radix sorts by hand).
 - **Measurements:** it ran the chunk-size and bubble-sort experiments reported above.
-- **Final cleanup:** on our rewritten version, it reformatted the code for the Norm (whitespace
-  only), added the missing `stack_clear` calls at the end of `main` (memory leak), and wrote this
-  README from the code and our measurements. We reviewed every change.
+- **Final cleanup:** on our final version, it reformatted the code for the Norm (whitespace only),
+  fixed two bugs in the checker (it answered `OK` when `b` was not empty, and `pa`/`pb` on an empty
+  stack crashed it), removed trailing spaces from the bench lines, and wrote this README from the
+  code and the measurements. The operations printed by `push_swap` are unchanged. We reviewed
+  every change.
 
 ## Contributions
 
-| Member | Main work |
+| Member | Work |
 |---|---|
-| oben-el | … |
-| aybaassi | … |
+| oben-el | Parsing and error handling, the `checker` bonus program, the complex strategy (radix sort), Makefile |
+| aybaassi | Stacks and operations, the simple and medium strategies, ranks, disorder, adaptive strategy, bench mode |

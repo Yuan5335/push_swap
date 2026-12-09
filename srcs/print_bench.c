@@ -1,22 +1,34 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   print_bench.c                                      :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: aybaassi <marvin@42.fr>                    +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/12/07 16:26:49 by aybaassi          #+#    #+#             */
+/*   Updated: 2026/12/07 16:26:50 by aybaassi         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
 #include "push_swap.h"
 
 static void	put_count(char *name, int n)
 {
+	ft_putchar_fd(' ', 2);
 	ft_putstr_fd(name, 2);
 	ft_putstr_fd(": ", 2);
 	ft_putnbr_fd(n, 2);
-	ft_putchar_fd(' ', 2);
 }
 
 void	print_ops(int *op)
 {
-	ft_putstr_fd("\n[bench] ", 2);
+	ft_putstr_fd("\n[bench]", 2);
 	put_count("sa", op[2]);
 	put_count("sb", op[3]);
 	put_count("ss", op[4]);
 	put_count("pa", op[0]);
 	put_count("pb", op[1]);
-	ft_putstr_fd("\n[bench] ", 2);
+	ft_putstr_fd("\n[bench]", 2);
 	put_count("ra", op[5]);
 	put_count("rb", op[6]);
 	put_count("rr", op[7]);

@@ -1,3 +1,15 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   sort_simple.c                                      :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: aybaassi <marvin@42.fr>                    +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/12/07 16:27:09 by aybaassi          #+#    #+#             */
+/*   Updated: 2026/12/07 16:27:11 by aybaassi         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
 #include "push_swap.h"
 
 int	find_pos(t_stack *a, int value)
@@ -17,13 +29,13 @@ int	find_pos(t_stack *a, int value)
 
 void	bring_to_top_a(t_data *data, int min)
 {
-	int	pos;
 	int	size;
+	int	pos;
 
 	size = stack_size(data->a);
+	pos = find_pos(data->a, min);
 	while (data->a->value != min)
 	{
-		pos = find_pos(data->a, min);
 		if (pos <= size / 2)
 			ra(data);
 		else
@@ -52,7 +64,8 @@ void	sort_simple(t_data *data)
 	while (data->a)
 	{
 		min = find_min(data->a);
-		bring_to_top_a(data, min);
+		while (data->a->value != min)
+			ra(data);
 		pb(data);
 	}
 	while (data->b)

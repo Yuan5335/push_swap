@@ -1,4 +1,29 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   helpers.c                                          :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: aybaassi <marvin@42.fr>                    +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/12/07 16:25:34 by aybaassi          #+#    #+#             */
+/*   Updated: 2026/12/07 16:25:36 by aybaassi         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
 #include "push_swap.h"
+
+void	data_init(t_data *data)
+{
+	int	i;
+
+	data->a = NULL;
+	data->b = NULL;
+	data->strategy = ADAPTIVE;
+	data->bench = 0;
+	i = 0;
+	while (i < 11)
+		data->op[i++] = 0;
+}
 
 double	compute_disorder(t_stack *a)
 {
